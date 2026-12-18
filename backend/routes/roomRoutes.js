@@ -34,7 +34,7 @@ router.put('/:id', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
   try {
-    const hasBookings = await Booking.exists({ room: req.params.id, status: 'Confirmed' });
+    const hasBookings = await Booking.exists({ roomId: req.params.id, bookingStatus: 'Confirmed' });
     if (hasBookings) return res.status(400).json({ message: 'Cancel this room’s confirmed bookings before deleting it.' });
     const room = await Room.findByIdAndDelete(req.params.id);
     if (!room) return res.status(404).json({ message: 'Room not found.' });

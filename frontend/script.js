@@ -73,19 +73,19 @@ function renderCustomers() {
 
 function renderBookings() {
   const query = document.getElementById('booking-search').value.trim().toLowerCase();
-  const filtered = bookings.filter((booking) => `${booking.customer?.customerName || ''} ${booking.room?.roomNumber || ''} ${booking.status}`.toLowerCase().includes(query));
+  const filtered = bookings.filter((booking) => `${booking.customerId?.customerName || ''} ${booking.roomId?.roomNumber || ''} ${booking.bookingStatus}`.toLowerCase().includes(query));
   document.getElementById('booking-result-count').textContent = `${filtered.length} bookings`;
   document.getElementById('bookings-list').innerHTML = filtered.map((booking) => `
-    <tr><td>${safe(booking.customer?.customerName || 'Customer removed')}</td><td>Room ${safe(booking.room?.roomNumber || '—')}</td>
-    <td>${dateText(booking.checkIn)} – ${dateText(booking.checkOut)}</td><td>${booking.guests}</td>
-    <td><span class="pill ${booking.status.toLowerCase()}">${safe(booking.status)}</span></td>
-    <td><div class="actions">${booking.status === 'Confirmed' ? `<button class="icon-button" data-cancel-booking="${booking._id}">Cancel</button>` : ''}<button class="icon-button delete" data-delete-booking="${booking._id}">Delete</button></div></td></tr>`).join('');
+    <tr><td>${safe(booking.customerId?.customerName || 'Customer removed')}</td><td>Room ${safe(booking.roomId?.roomNumber || '—')}</td>
+    <td>${dateText(booking.checkInDate)} – ${dateText(booking.checkOutDate)}</td><td>${booking.numberOfGuests}</td>
+    <td>${money(booking.totalAmount)}</td><td><span class="pill ${booking.bookingStatus.toLowerCase()}">${safe(booking.bookingStatus)}</span></td>
+    <td><div class="actions">${booking.bookingStatus === 'Confirmed' ? `<button class="icon-button" data-cancel-booking="${booking._id}">Cancel</button>` : ''}<button class="icon-button delete" data-delete-booking="${booking._id}">Delete</button></div></td></tr>`).join('');
   document.getElementById('bookings-empty').classList.toggle('hidden', filtered.length > 0);
 }
 
 function fillBookingOptions() {
-  const roomSelect = document.querySelector('#booking-form [name="room"]');
-  const customerSelect = document.querySelector('#booking-form [name="customer"]');
+  const roomSelect = document.querySelector('#booking-form [name="roomId"]');
+  const customerSelect = document.querySelector('#booking-form [name="customerId"]');
   const currentRoom = roomSelect.value;
   const currentCustomer = customerSelect.value;
   roomSelect.innerHTML = '<option value="">Select a room</option>' + rooms.filter((room) => room.status === 'Available').map((room) => `<option value="${room._id}">Room ${safe(room.roomNumber)} · ${safe(room.roomType)} · ${money(room.pricePerNight)}</option>`).join('');
@@ -121,8 +121,8 @@ document.getElementById('add-customer').addEventListener('click', () => {
 document.getElementById('add-booking').addEventListener('click', () => {
   const form = document.getElementById('booking-form'); form.reset();
   const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-  form.elements.checkIn.min = today.toISOString().slice(0, 10);
-  form.elements.checkOut.min = today.toISOString().slice(0, 10);
+  form.elements.checkInDate.min = today.toISOString().slice(0, 10);
+  form.elements.checkOutDate.min = today.toISOString().slice(0, 10);
   openEditor('booking-form');
 });
 document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => document.getElementById(button.dataset.close).classList.add('hidden')));
@@ -155,7 +155,7 @@ document.getElementById('booking-form').addEventListener('submit', async (event)
   event.preventDefault();
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form));
-  const body = { room: values.room, customer: values.customer, checkIn: values.checkIn, checkOut: values.checkOut, guests: Number(values.guests) };
+  const body = { roomId: values.roomId, customerId: values.customerId, checkInDate: values.checkInDate, checkOutDate: values.checkOutDate, numberOfGuests: Number(values.numberOfGuests) };
   try {
     await request('/bookings', { method: 'POST', body: JSON.stringify(body) });
     form.classList.add('hidden'); await loadData(); showToast('Booking created.');
@@ -189,7 +189,7 @@ document.addEventListener('click', async (event) => {
       if (!confirm('Delete this customer?')) return;
       await request(`/customers/${deleteCustomer.dataset.deleteCustomer}`, { method: 'DELETE' }); await loadData(); showToast('Customer deleted.');
     } else if (cancelBooking) {
-      await request(`/bookings/${cancelBooking.dataset.cancelBooking}`, { method: 'PUT', body: JSON.stringify({ status: 'Cancelled' }) }); await loadData(); showToast('Booking cancelled.');
+      await request(`/bookings/${cancelBooking.dataset.cancelBooking}/cancel`, { method: 'PUT' }); await loadData(); showToast('Booking cancelled.');
     } else if (deleteBooking) {
       if (!confirm('Delete this booking record?')) return;
       await request(`/bookings/${deleteBooking.dataset.deleteBooking}`, { method: 'DELETE' }); await loadData(); showToast('Booking deleted.');

@@ -45,6 +45,16 @@ Rooms:
 - `PUT /api/rooms/:id` – update a room
 - `DELETE /api/rooms/:id` – delete a room
 
-Customers use the same five methods under `/api/customers`. Customer records contain `customerName`, `email`, `phone`, `address`, `idProofType` (`Aadhaar`, `Passport`, or `Driving Licence`) and an automatically recorded `createdAt` registration date. Bookings use the same five methods under `/api/bookings`.
+Customers use the same five methods under `/api/customers`. Customer records contain `customerName`, `email`, `phone`, `address`, `idProofType` (`Aadhaar`, `Passport`, or `Driving Licence`) and an automatically recorded `createdAt` registration date.
+
+Booking routes:
+
+- `POST /api/bookings` – create a booking
+- `GET /api/bookings` – get all bookings
+- `GET /api/bookings/:id` – get one booking
+- `GET /api/bookings/customer/:customerId` – get bookings for one customer
+- `PUT /api/bookings/:id/cancel` – cancel a booking
+
+Bookings store `customerId` and `roomId` as MongoDB ObjectId references, along with `checkInDate`, `checkOutDate`, `numberOfGuests`, `totalAmount`, `bookingStatus`, and an automatically recorded `bookingDate`. The server calculates the total from the room rate and number of nights. It checks that the check-out is after check-in, the room is available, the guest count fits, and the room has no overlapping confirmed booking.
 
 Booking creation checks that the check-out is after check-in, the room is available, the guest count fits, and the room has no overlapping confirmed booking. Bookings refer to their room and customer using MongoDB document IDs.

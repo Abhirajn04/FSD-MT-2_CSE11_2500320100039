@@ -32,7 +32,7 @@ router.put('/:id', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
   try {
-    if (await Booking.exists({ customer: req.params.id, status: 'Confirmed' })) {
+    if (await Booking.exists({ customerId: req.params.id, bookingStatus: 'Confirmed' })) {
       return res.status(400).json({ message: 'Cancel this customer’s confirmed bookings before deleting.' });
     }
     const customer = await Customer.findByIdAndDelete(req.params.id);
