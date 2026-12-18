@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staybook | Hotel Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>staybook<small>HOTEL MANAGER</small></span></a>
+    <div class="top-note"><span class="status-dot"></span> Management dashboard</div>
+  </header>
+  <main class="layout">
+    <section class="intro">
+      <div><p class="eyebrow">YOUR HOTEL, AT A GLANCE</p><h1>Good morning, manager.</h1><p class="subheading">Keep rooms, guests and bookings in one simple place.</p></div>
+      <div class="today" id="today"></div>
+    </section>
+    <section class="stats" aria-label="Hotel summary">
+      <article class="stat-card"><span class="stat-icon lilac">▦</span><div><p>Total rooms</p><strong id="room-count">—</strong></div><span class="stat-foot">in your hotel</span></article>
+      <article class="stat-card"><span class="stat-icon peach">♙</span><div><p>Customers</p><strong id="customer-count">—</strong></div><span class="stat-foot">registered</span></article>
+      <article class="stat-card"><span class="stat-icon mint">▣</span><div><p>Bookings</p><strong id="booking-count">—</strong></div><span class="stat-foot">total records</span></article>
+    </section>
+    <section class="workspace">
+      <nav class="tabs" aria-label="Management sections">
+        <button class="tab active" data-tab="rooms">Rooms <span id="room-tab-count">0</span></button>
+        <button class="tab" data-tab="customers">Customers</button>
+        <button class="tab" data-tab="bookings">Bookings</button>
+      </nav>
+      <div class="tab-panel" id="rooms-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ROOM DIRECTORY</p><h2>Rooms</h2><p class="muted">Manage room types, rates and availability.</p></div><button class="primary" id="add-room">＋ Add room</button></div>
+        <form class="editor hidden" id="room-form">
+          <div class="form-title"><h3 id="room-form-title">Add a room</h3><button type="button" class="close" data-close="room-form">×</button></div>
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <label>Room number<input name="roomNumber" required placeholder="e.g. 101"></label>
+            <label>Room type<select name="roomType" required><option value="Single">Single</option><option value="Double">Double</option><option value="Deluxe">Deluxe</option></select></label>
+            <label>Price per night<input name="pricePerNight" type="number" min="0" required placeholder="e.g. 2500"></label>
+            <label>Guest capacity<input name="capacity" type="number" min="1" required placeholder="e.g. 2"></label>
+            <label>Amenities <span class="hint">comma separated</span><input name="amenities" placeholder="Wi-Fi, AC, TV"></label>
+            <label>Status<select name="status"><option>Available</option><option>Maintenance</option></select></label>
+          </div><div class="form-actions"><button type="button" class="secondary" data-close="room-form">Cancel</button><button class="primary" type="submit">Save room</button></div>
+        </form>
+        <div class="toolbar"><label class="search"><span>⌕</span><input id="room-search" placeholder="Search room number or type"></label><span class="result-count" id="room-result-count"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>ROOM</th><th>TYPE</th><th>PRICE / NIGHT</th><th>CAPACITY</th><th>AMENITIES</th><th>STATUS</th><th></th></tr></thead><tbody id="rooms-list"></tbody></table></div>
+        <div class="empty hidden" id="rooms-empty"><div class="empty-icon">▦</div><h3>No rooms found</h3><p>Add a room to start managing your hotel.</p></div>
+      </div>
+      <div class="tab-panel hidden" id="customers-panel">
+        <div class="panel-heading"><div><p class="eyebrow">GUEST DIRECTORY</p><h2>Customers</h2><p class="muted">Keep guest contact details up to date.</p></div><button class="primary" id="add-customer">＋ Add customer</button></div>
+        <form class="editor hidden" id="customer-form"><div class="form-title"><h3 id="customer-form-title">Add a customer</h3><button type="button" class="close" data-close="customer-form">×</button></div><input type="hidden" name="id"><div class="form-grid"><label>Full name<input name="name" required placeholder="Guest name"></label><label>Email address<input name="email" type="email" required placeholder="guest@example.com"></label><label>Phone number<input name="phone" required placeholder="Phone number"></label></div><div class="form-actions"><button type="button" class="secondary" data-close="customer-form">Cancel</button><button class="primary" type="submit">Save customer</button></div></form>
+        <div class="toolbar"><label class="search"><span>⌕</span><input id="customer-search" placeholder="Search customers"></label><span class="result-count" id="customer-result-count"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>EMAIL</th><th>PHONE</th><th>ADDED</th><th></th></tr></thead><tbody id="customers-list"></tbody></table></div><div class="empty hidden" id="customers-empty"><div class="empty-icon">♙</div><h3>No customers found</h3><p>Add a customer before creating a booking.</p></div>
+      </div>
+      <div class="tab-panel hidden" id="bookings-panel">
+        <div class="panel-heading"><div><p class="eyebrow">RESERVATION OVERVIEW</p><h2>Bookings</h2><p class="muted">Review reservations and avoid date conflicts.</p></div><button class="primary" id="add-booking">＋ New booking</button></div>
+        <form class="editor hidden" id="booking-form"><div class="form-title"><h3>New booking</h3><button type="button" class="close" data-close="booking-form">×</button></div><div class="form-grid"><label>Room<select name="room" required><option value="">Select a room</option></select></label><label>Customer<select name="customer" required><option value="">Select a customer</option></select></label><label>Check-in<input name="checkIn" type="date" required></label><label>Check-out<input name="checkOut" type="date" required></label><label>Number of guests<input name="guests" type="number" min="1" required value="1"></label></div><div class="form-actions"><button type="button" class="secondary" data-close="booking-form">Cancel</button><button class="primary" type="submit">Create booking</button></div></form>
+        <div class="toolbar"><label class="search"><span>⌕</span><input id="booking-search" placeholder="Search room or customer"></label><span class="result-count" id="booking-result-count"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>GUEST</th><th>ROOM</th><th>DATES</th><th>GUESTS</th><th>STATUS</th><th></th></tr></thead><tbody id="bookings-list"></tbody></table></div><div class="empty hidden" id="bookings-empty"><div class="empty-icon">▣</div><h3>No bookings found</h3><p>Create a booking after adding a room and customer.</p></div>
+      </div>
+    </section>
+    <footer>Staybook Hotel Manager <span>Simple tools for a smoother stay.</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
