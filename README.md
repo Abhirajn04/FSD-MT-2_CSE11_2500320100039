@@ -45,6 +45,6 @@ Rooms:
 - `PUT /api/rooms/:id` – update a room
 - `DELETE /api/rooms/:id` – delete a room
 
-Customers use the same five methods under `/api/customers`. Bookings use the same five methods under `/api/bookings`.
+Customers use the same five methods under `/api/customers`. Customer records contain `customerName`, `email`, `phone`, `address`, `idProofType` (`Aadhaar`, `Passport`, or `Driving Licence`) and an automatically recorded `createdAt` registration date. Bookings use the same five methods under `/api/bookings`.
 
 Booking creation checks that the check-out is after check-in, the room is available, the guest count fits, and the room has no overlapping confirmed booking. Bookings refer to their room and customer using MongoDB document IDs.

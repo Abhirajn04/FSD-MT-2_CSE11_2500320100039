@@ -63,20 +63,20 @@ function renderRooms() {
 
 function renderCustomers() {
   const query = document.getElementById('customer-search').value.trim().toLowerCase();
-  const filtered = customers.filter((customer) => `${customer.name} ${customer.email} ${customer.phone}`.toLowerCase().includes(query));
+  const filtered = customers.filter((customer) => `${customer.customerName} ${customer.email} ${customer.phone} ${customer.address} ${customer.idProofType}`.toLowerCase().includes(query));
   document.getElementById('customer-result-count').textContent = `${filtered.length} customers`;
   document.getElementById('customers-list').innerHTML = filtered.map((customer) => `
-    <tr><td>${safe(customer.name)}</td><td>${safe(customer.email)}</td><td>${safe(customer.phone)}</td><td>${dateText(customer.createdAt)}</td>
+    <tr><td>${safe(customer.customerName)}</td><td>${safe(customer.email)}</td><td>${safe(customer.phone)}</td><td>${safe(customer.address)}</td><td>${safe(customer.idProofType)}</td><td>${dateText(customer.createdAt)}</td>
     <td><div class="actions"><button class="icon-button" data-edit-customer="${customer._id}">Edit</button><button class="icon-button delete" data-delete-customer="${customer._id}">Delete</button></div></td></tr>`).join('');
   document.getElementById('customers-empty').classList.toggle('hidden', filtered.length > 0);
 }
 
 function renderBookings() {
   const query = document.getElementById('booking-search').value.trim().toLowerCase();
-  const filtered = bookings.filter((booking) => `${booking.customer?.name || ''} ${booking.room?.roomNumber || ''} ${booking.status}`.toLowerCase().includes(query));
+  const filtered = bookings.filter((booking) => `${booking.customer?.customerName || ''} ${booking.room?.roomNumber || ''} ${booking.status}`.toLowerCase().includes(query));
   document.getElementById('booking-result-count').textContent = `${filtered.length} bookings`;
   document.getElementById('bookings-list').innerHTML = filtered.map((booking) => `
-    <tr><td>${safe(booking.customer?.name || 'Customer removed')}</td><td>Room ${safe(booking.room?.roomNumber || '—')}</td>
+    <tr><td>${safe(booking.customer?.customerName || 'Customer removed')}</td><td>Room ${safe(booking.room?.roomNumber || '—')}</td>
     <td>${dateText(booking.checkIn)} – ${dateText(booking.checkOut)}</td><td>${booking.guests}</td>
     <td><span class="pill ${booking.status.toLowerCase()}">${safe(booking.status)}</span></td>
     <td><div class="actions">${booking.status === 'Confirmed' ? `<button class="icon-button" data-cancel-booking="${booking._id}">Cancel</button>` : ''}<button class="icon-button delete" data-delete-booking="${booking._id}">Delete</button></div></td></tr>`).join('');
@@ -89,7 +89,7 @@ function fillBookingOptions() {
   const currentRoom = roomSelect.value;
   const currentCustomer = customerSelect.value;
   roomSelect.innerHTML = '<option value="">Select a room</option>' + rooms.filter((room) => room.status === 'Available').map((room) => `<option value="${room._id}">Room ${safe(room.roomNumber)} · ${safe(room.roomType)} · ${money(room.pricePerNight)}</option>`).join('');
-  customerSelect.innerHTML = '<option value="">Select a customer</option>' + customers.map((customer) => `<option value="${customer._id}">${safe(customer.name)} · ${safe(customer.email)}</option>`).join('');
+  customerSelect.innerHTML = '<option value="">Select a customer</option>' + customers.map((customer) => `<option value="${customer._id}">${safe(customer.customerName)} · ${safe(customer.email)}</option>`).join('');
   roomSelect.value = currentRoom;
   customerSelect.value = currentCustomer;
 }
@@ -144,7 +144,7 @@ document.getElementById('customer-form').addEventListener('submit', async (event
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form));
   const id = values.id;
-  const body = { name: values.name, email: values.email, phone: values.phone };
+  const body = { customerName: values.customerName, email: values.email, phone: values.phone, address: values.address, idProofType: values.idProofType };
   try {
     await request(`/customers${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
     form.classList.add('hidden'); await loadData(); showToast(id ? 'Customer updated.' : 'Customer added.');
@@ -184,7 +184,7 @@ document.addEventListener('click', async (event) => {
       const form = document.getElementById('customer-form');
       form.elements.id.value = customer._id;
       Object.entries(customer).forEach(([key, value]) => { if (form.elements[key]) form.elements[key].value = value; });
-      document.getElementById('customer-form-title').textContent = `Edit ${customer.name}`; openEditor('customer-form');
+      document.getElementById('customer-form-title').textContent = `Edit ${customer.customerName}`; openEditor('customer-form');
     } else if (deleteCustomer) {
       if (!confirm('Delete this customer?')) return;
       await request(`/customers/${deleteCustomer.dataset.deleteCustomer}`, { method: 'DELETE' }); await loadData(); showToast('Customer deleted.');

@@ -10,7 +10,7 @@ router.post('/', async (req, res, next) => {
 });
 
 router.get('/', async (req, res, next) => {
-  try { res.json(await Customer.find().sort({ name: 1 })); }
+  try { res.json(await Customer.find().sort({ customerName: 1 })); }
   catch (error) { next(error); }
 });
 
